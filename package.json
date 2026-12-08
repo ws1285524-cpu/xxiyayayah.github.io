@@ -1,0 +1,13 @@
+{
+  "name": "gabut-friends",
+  "version": "1.0.0",
+  "description": "Website sosial real-time untuk mencari teman, chat publik, dan pesan pribadi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

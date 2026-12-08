@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gabut Lounge — Temukan Teman, Chat Publik & DM</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-2: #192236;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --lime: #a3e635;
+      --border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top {
+      background: var(--panel);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top h1 { font-size: 1.3rem; color: var(--cyan); }
+    .top p { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .profile-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input, button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 12px;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    input { outline: none; }
+    input:focus { border-color: var(--cyan); }
+
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    button:hover { border-color: var(--cyan); }
+    button:active { transform: scale(0.97); }
+
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: var(--cyan);
+    }
+
+    .btn-pink {
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(244, 114, 182, 0.5);
+      color: var(--pink);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    .user-item {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-meta { min-width: 0; }
+    .user-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .user-mood {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .unread-badge {
+      background: var(--pink);
+      color: #090d16;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #061018;
+      border-color: var(--cyan);
+    }
+
+    .messages {
+      height: 330px;
+      overflow-y: auto;
+      background: #070b14;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .msg { line-height: 1.45; word-break: break-word; }
+    .msg-sys { color: var(--muted); font-style: italic; font-size: 0.78rem; }
+    .msg-time { color: var(--muted); font-size: 0.72rem; margin-left: 6px; }
+
+    .send-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .send-row input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top">
+      <div>
+        <h1>GABUT LOUNGE // FIND FRIENDS & CHAT</h1>
+        <p>Cari teman yang sedang online, ngobrol di ruang publik, atau kirim pesan pribadi (DM).</p>
+      </div>
+      <div class="profile-bar">
+        <input id="my-name" type="text" placeholder="Nama kamu..." maxlength="18" />
+        <input id="my-mood" type="text" placeholder="Status / mood..." maxlength="40" />
+        <button class="btn-cyan" id="save-profile">Update Profil</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Daftar Teman Online -->
+      <aside class="card">
+        <div class="card-title">
+          <h2>🟢 Sedang Online</h2>
+          <span id="total-online" style="font-size:0.78rem; color:var(--lime);">0 orang</span>
+        </div>
+        <div class="user-list" id="user-list"></div>
+      </aside>
+
+      <!-- Ruang Obrolan Publik & Pribadi -->
+      <section class="card">
+        <div class="tabs" id="tabs">
+          <button class="btn tab-btn active" data-channel="public">🌐 Ruang Publik</button>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <form class="send-row" id="send-form">
+          <input id="msg-input" type="text" placeholder="Ketik pesan ke Ruang Publik..." maxlength="300" autocomplete="off" />
+          <button class="btn-cyan" type="submit">Kirim</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    let selfUser = null;
+    let onlineUsers = [];
+    let activeChannel = "public"; // "public" atau socket.id lawan DM
+    const publicHistory = [];
+    const dmHistory = new Map(); // userId -> array pesan
+    const unreadMap = new Map(); // userId -> jumlah belum dibaca
+
+    const userListEl = document.getElementById("user-list");
+    const totalOnlineEl = document.getElementById("total-online");
+    const tabsEl = document.getElementById("tabs");
+    const messagesEl = document.getElementById("messages");
+    const msgInput = document.getElementById("msg-input");
+
+    function getDmThread(peerId) {
+      if (!dmHistory.has(peerId)) dmHistory.set(peerId, []);
+      return dmHistory.get(peerId);
+    }
+
+    function openDmWith(peerId) {
+      if (!peerId || peerId === selfUser?.id) return;
+      activeChannel = peerId;
+      unreadMap.set(peerId, 0);
+      renderTabs();
+      renderUsers();
+      renderMessages();
+      const peer = onlineUsers.find((u) => u.id === peerId);
+      msgInput.placeholder = `Pesan pribadi ke ${peer ? peer.name : "teman"}...`;
+      msgInput.focus();
+    }
+
+    function switchToPublic() {
+      activeChannel = "public";
+      renderTabs();
+      renderMessages();
+      msgInput.placeholder = "Ketik pesan ke Ruang Publik...";
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      const pubBtn = document.createElement("button");
+      pubBtn.className = `btn tab-btn ${activeChannel === "public" ? "active" : ""}`;
+      pubBtn.textContent = "🌐 Ruang Publik";
+      pubBtn.addEventListener("click", switchToPublic);
+      tabsEl.appendChild(pubBtn);
+
+      // Tampilkan tab DM untuk percakapan aktif atau channel DM terpilih
+      const dmIds = new Set([...dmHistory.keys()]);
+      if (activeChannel !== "public") dmIds.add(activeChannel);
+
+      dmIds.forEach((peerId) => {
+        const peer = onlineUsers.find((u) => u.id === peerId);
+        const labelName = peer ? peer.name : "Offline User";
+        const unread = unreadMap.get(peerId) || 0;
+
+        const btn = document.createElement("button");
+        btn.className = `btn tab-btn ${activeChannel === peerId ? "active" : ""}`;
+        btn.textContent = `🔒 ${labelName}`;
+        if (unread > 0 && activeChannel !== peerId) {
+          const badge = document.createElement("span");
+          badge.className = "unread-badge";
+          badge.textContent = unread;
+          btn.appendChild(badge);
+        }
+        btn.addEventListener("click", () => openDmWith(peerId));
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderUsers() {
+      userListEl.innerHTML = "";
+      totalOnlineEl.textContent = `${onlineUsers.length} orang`;
+
+      onlineUsers.forEach((u) => {
+        const isSelf = u.id === selfUser?.id;
+        const unread = unreadMap.get(u.id) || 0;
+
+        const item = document.createElement("div");
+        item.className = "user-item";
+
+        const meta = document.createElement("div");
+        meta.className = "user-meta";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "user-name";
+
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = u.color || "#22d3ee";
+
+        const nameTxt = document.createElement("span");
+        nameTxt.textContent = isSelf ? `${u.name} (Kamu)` : u.name;
+
+        nameRow.append(dot, nameTxt);
+
+        if (unread > 0) {
+          const b = document.createElement("span");
+          b.className = "unread-badge";
+          b.textContent = unread;
+          nameRow.appendChild(b);
+        }
+
+        const moodTxt = document.createElement("div");
+        moodTxt.className = "user-mood";
+        moodTxt.textContent = u.mood || "Online";
+
+        meta.append(nameRow, moodTxt);
+        item.appendChild(meta);
+
+        if (!isSelf) {
+          const dmBtn = document.createElement("button");
+          dmBtn.className = "btn-pink";
+          dmBtn.textContent = "DM";
+          dmBtn.addEventListener("click", () => openDmWith(u.id));
+          item.appendChild(dmBtn);
+        }
+
+        userListEl.appendChild(item);
+      });
+    }
+
+    function renderMessages() {
+      messagesEl.innerHTML = "";
+      const list = activeChannel === "public" ? publicHistory : getDmThread(activeChannel);
+
+      list.forEach((m) => {
+        const div = document.createElement("div");
+        if (m.system) {
+          div.className = "msg msg-sys";
+          div.textContent = `• ${m.text}`;
+        } else {
+          div.className = "msg";
+          const strong = document.createElement("strong");
+          strong.style.color = m.color || "#22d3ee";
+          strong.textContent = `${m.fromName}: `;
+          const body = document.createTextNode(m.text);
+          const time = document.createElement("span");
+          time.className = "msg-time";
+          time.textContent = m.time || "";
+          div.append(strong, body, time);
+        }
+        messagesEl.appendChild(div);
+      });
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // --- SOCKET LISTENERS ---
+    socket.on("welcome", ({ self, users }) => {
+      selfUser = self;
+      onlineUsers = users;
+      document.getElementById("my-name").value = self.name;
+      document.getElementById("my-mood").value = self.mood;
+      renderUsers();
+      renderTabs();
+      renderMessages();
+    });
+
+    socket.on("usersUpdated", (users) => {
+      onlineUsers = users;
+      const updatedSelf = users.find((u) => u.id === selfUser?.id);
+      if (updatedSelf) selfUser = updatedSelf;
+      renderUsers();
+      renderTabs();
+    });
+
+    socket.on("systemPublic", (text) => {
+      publicHistory.push({ system: true, text });
+      if (activeChannel === "public") renderMessages();
+    });
+
+    socket.on("publicMessage", (msg) => {
+      publicHistory.push(msg);
+      if (activeChannel === "public") renderMessages();
+    });
+
+    socket.on("privateMessage", (msg) => {
+      const peerId = msg.fromId === selfUser?.id ? msg.toId : msg.fromId;
+      const thread = getDmThread(peerId);
+      thread.push(msg);
+
+      if (activeChannel === peerId) {
+        renderMessages();
+      } else if (msg.fromId !== selfUser?.id) {
+        unreadMap.set(peerId, (unreadMap.get(peerId) || 0) + 1);
+        renderUsers();
+        renderTabs();
+      }
+    });
+
+    socket.on("dmError", (errText) => {
+      const thread = getDmThread(activeChannel);
+      thread.push({ system: true, text: errText });
+      renderMessages();
+    });
+
+    // --- FORM & PROFILE EVENTS ---
+    document.getElementById("save-profile").addEventListener("click", () => {
+      const name = document.getElementById("my-name").value.trim();
+      const mood = document.getElementById("my-mood").value.trim();
+      socket.emit("updateProfile", { name, mood });
+    });
+
+    document.getElementById("send-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      if (activeChannel === "public") {
+        socket.emit("publicMessage", text);
+      } else {
+        socket.emit("privateMessage", { toId: activeChannel, text });
+      }
+      msgInput.value = "";
+    });
+  </script>
+</body>
+</html>
